@@ -1,0 +1,33 @@
+Unless you really want to test in your live group, create a test group with only you in it.
+
+Go to dev.groupme.com, log in
+
+Select the bots tab
+Click "Create Bot"
+Select your group from the dropdown
+Give your bot the name you want to see in the group
+Click "Create Bot"
+
+On the bots page, hit the copy button to the right of the bot ID. 
+In bi_groupme_alert.py, paste the BOT_ID.
+
+In dev.groupme.com, click the blue circle next to the logout button. Copy your access token.
+In bi_groupme_alert.py, paste the ACCESS_TOKEN.
+
+In Blue Iris for each camera (start with one, test with trigger from the main page):
+
+Go to camera settings
+Click the Alerts tab
+Click the "On alert..." button
+Click the + in the lower left
+Click "Run a program or write to a file"
+Enter a description, e.g. GroupMe
+Select "Run program/script" from the Action dropdown
+In "File:" enter "python.exe"
+In "Parameters:" enter "C:\BlueIris\Scripts\bi_groupme_alert.py" --camera "&NAME" --alert-id "&ALERT_DB" --alert-time "&ALERT_TIME" --image "&ALERT_PATH" --memo "&MEMO"
+Be sure to copy the parameter line quotes and all.
+
+Click OK to get back to the Blue Iris console. Click the camera you just modified and click the lightning bolt in the header to trigger the camera.
+You should immediately see your message in GroupMe.
+
+The script writes a detailed log in the script directory.

@@ -13,6 +13,7 @@ In bi_groupme_alert.py, paste the BOT_ID.
 
 In dev.groupme.com, click the blue circle next to the logout button. Copy your access token.
 In bi_groupme_alert.py, paste the ACCESS_TOKEN.
+In bi_groupme_alert.py, update _BI_HOST with your domain, e.g. example.camdvr.org
 
 In Blue Iris for each camera (start with one, test with trigger from the main page):
 

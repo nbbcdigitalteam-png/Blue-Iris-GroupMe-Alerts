@@ -6,6 +6,6 @@
   },
   "active_bot": "live",
   "access_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "bi_host": "nbmalvern.camdvr.org"
+  "bi_host": "yourbiserver.xxx"
   "bi_protocol" : "http"
 }

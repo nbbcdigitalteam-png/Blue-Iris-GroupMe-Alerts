@@ -1,0 +1,11 @@
+{
+  "_comment": "Settings for bi_groupme_alert.py. Contains secrets - do not commit or share.",
+  "bot_ids": {
+    "live": "xxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "test": "yyyyyyyyyyyyyyyyyyyyyyyyyy"
+  },
+  "active_bot": "live",
+  "access_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "bi_host": "nbmalvern.camdvr.org"
+  "bi_protocol" : "http"
+}

@@ -1,4 +1,5 @@
 import argparse
+import json
 import logging
 from logging.handlers import RotatingFileHandler
 import os
@@ -9,13 +10,6 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 import requests
 
-# GroupMe Configuration
-TEST_BOT_ID = "xxxxxxxxxxxxxxxxxxxxxxxxxx"
-LIVE_BOT_ID = "xxxxxxxxxxxxxxxxxxxxxxxxxx"
-BOT_ID = TEST_BOT_ID
-
-ACCESS_TOKEN = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-
 # Exact GroupMe API Endpoints (split to prevent clipboard URL rewriting)
 _SCHEME = "https"
 _IMG_HOST = "image." + "groupme.com"
@@ -24,15 +18,13 @@ _API_HOST = "api." + "groupme.com"
 IMAGE_SERVICE_URL = f"{_SCHEME}://{_IMG_HOST}/pictures"
 BOT_POST_URL = f"{_SCHEME}://{_API_HOST}/v3/bots/post"
 
-# Blue Iris & Face Lookup Configuration
-_BI_HOST = "EXAMPLE." + "camdvr.org"
-
-BI_BASE_URL = f"http://{_BI_HOST}"
+# Blue Iris Alerts Directory
 BI_ALERTS_DIR = r"D:\BlueIris\Alerts"
 
 # Logging Setup
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 LOG_FILE = os.path.join(SCRIPT_DIR, "bi_groupme_alert.log")
+CONFIG_FILE = os.path.join(SCRIPT_DIR, "config.json")
 
 logger = logging.getLogger("bi_groupme_alert")
 logger.setLevel(logging.INFO)
@@ -58,6 +50,52 @@ def handle_unhandled_exception(exc_type, exc_value, exc_traceback):
 
 
 sys.excepthook = handle_unhandled_exception
+
+
+# GroupMe Configuration (loaded from config.json next to this script)
+def load_config(config_path: str) -> dict:
+    """Reads the JSON config file, exiting with a logged error if it is missing or invalid."""
+    try:
+        with open(config_path, "r", encoding="utf-8") as config_file:
+            return json.load(config_file)
+    except (OSError, json.JSONDecodeError) as e:
+        logger.critical(f"Unable to load configuration from '{config_path}': {e}")
+        sys.exit(1)
+
+
+CONFIG = load_config(CONFIG_FILE)
+
+ACTIVE_BOT = str(CONFIG.get("active_bot", "")).strip()
+BOT_ID = CONFIG.get("bot_ids", {}).get(ACTIVE_BOT)
+ACCESS_TOKEN = CONFIG.get("access_token")
+_BI_HOST = str(CONFIG.get("bi_host", "")).strip()
+_BI_PROTOCOL = str(CONFIG.get("bi_protocol", "http")).strip().lower().removesuffix("://") or "http"
+
+if not BOT_ID:
+    logger.critical(
+        f"Config '{CONFIG_FILE}' has no bot ID for active_bot '{ACTIVE_BOT}'. "
+        "Set 'active_bot' to 'live' or 'test'."
+    )
+    sys.exit(1)
+
+if not ACCESS_TOKEN:
+    logger.critical(f"Config '{CONFIG_FILE}' is missing 'access_token'.")
+    sys.exit(1)
+
+if not _BI_HOST:
+    logger.critical(f"Config '{CONFIG_FILE}' is missing 'bi_host'.")
+    sys.exit(1)
+
+if _BI_PROTOCOL not in ("http", "https"):
+    logger.critical(
+        f"Config '{CONFIG_FILE}' has unsupported 'bi_protocol' value '{_BI_PROTOCOL}'. "
+        "Use 'http' or 'https'."
+    )
+    sys.exit(1)
+
+logger.info(f"Loaded configuration from '{CONFIG_FILE}' (active bot: '{ACTIVE_BOT}').")
+
+BI_BASE_URL = f"{_BI_PROTOCOL}://{_BI_HOST}"
 
 
 def resolve_image_path(raw_path: str | None) -> str | None:
